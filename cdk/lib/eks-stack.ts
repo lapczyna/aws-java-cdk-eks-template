@@ -2,6 +2,7 @@ import * as cdk from 'aws-cdk-lib';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as eks from 'aws-cdk-lib/aws-eks';
 import * as ecr from 'aws-cdk-lib/aws-ecr';
+import { KubectlV33Layer } from '@aws-cdk/lambda-layer-kubectl-v33';
 import { Construct } from 'constructs';
 
 interface EksStackProps extends cdk.StackProps {
@@ -9,6 +10,8 @@ interface EksStackProps extends cdk.StackProps {
 }
 
 export class EksStack extends cdk.Stack {
+  public readonly cluster: eks.Cluster;
+
   constructor(scope: Construct, id: string, props: EksStackProps) {
     super(scope, id, props);
 
@@ -29,18 +32,20 @@ export class EksStack extends cdk.Stack {
       ],
     });
 
-    const cluster = new eks.Cluster(this, 'Cluster', {
+    this.cluster = new eks.Cluster(this, 'Cluster', {
       clusterName: 'aws-java-template',
-      version: eks.KubernetesVersion.V1_30,
+      version: eks.KubernetesVersion.V1_33,
+      kubectlLayer: new KubectlV33Layer(this, 'KubectlLayer'),
       vpc,
       vpcSubnets: [{ subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS }],
       defaultCapacity: 0,
+      authenticationMode: eks.AuthenticationMode.API_AND_CONFIG_MAP,
       albController: {
         version: eks.AlbControllerVersion.V2_8_2,
       },
     });
 
-    const nodeGroup = cluster.addNodegroupCapacity('NodeGroup', {
+    const nodeGroup = this.cluster.addNodegroupCapacity('NodeGroup', {
       instanceTypes: [new ec2.InstanceType('t3.medium')],
       minSize: 2,
       maxSize: 5,
@@ -52,12 +57,12 @@ export class EksStack extends cdk.Stack {
     props.repository.grantPull(nodeGroup.role);
 
     new cdk.CfnOutput(this, 'ClusterName', {
-      value: cluster.clusterName,
+      value: this.cluster.clusterName,
       exportName: 'EksClusterName',
     });
 
     new cdk.CfnOutput(this, 'ClusterArn', {
-      value: cluster.clusterArn,
+      value: this.cluster.clusterArn,
       exportName: 'EksClusterArn',
     });
   }
