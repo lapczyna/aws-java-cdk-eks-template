@@ -2,7 +2,7 @@ import * as cdk from 'aws-cdk-lib';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as eks from 'aws-cdk-lib/aws-eks';
 import * as ecr from 'aws-cdk-lib/aws-ecr';
-import { KubectlV30Layer } from '@aws-cdk/lambda-layer-kubectl-v30';
+import { KubectlV33Layer } from '@aws-cdk/lambda-layer-kubectl-v33';
 import { Construct } from 'constructs';
 
 interface EksStackProps extends cdk.StackProps {
@@ -34,8 +34,8 @@ export class EksStack extends cdk.Stack {
 
     this.cluster = new eks.Cluster(this, 'Cluster', {
       clusterName: 'aws-java-template',
-      version: eks.KubernetesVersion.V1_30,
-      kubectlLayer: new KubectlV30Layer(this, 'KubectlLayer'),
+      version: eks.KubernetesVersion.V1_33,
+      kubectlLayer: new KubectlV33Layer(this, 'KubectlLayer'),
       vpc,
       vpcSubnets: [{ subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS }],
       defaultCapacity: 0,

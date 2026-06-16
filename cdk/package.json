@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@aws-cdk/lambda-layer-kubectl-v30": "^2.0.4",
+    "@aws-cdk/lambda-layer-kubectl-v33": "^2.2.2",
     "aws-cdk-lib": "^2.160.0",
     "constructs": "^10.0.0"
   }
