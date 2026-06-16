@@ -17,6 +17,6 @@
     "@aws-cdk/aws-lambda:recognizeLayerVersion": true,
     "@aws-cdk/aws-cloudformation:createRoleAssumedByCloudFormation": true,
     "github-org": "lapczyna",
-    "github-repo": "aws-java-template"
+    "github-repo": "aws-java-cdk-eks-template"
   }
 }
