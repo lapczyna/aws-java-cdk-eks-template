@@ -27,7 +27,7 @@ export class GitHubActionsStack extends cdk.Stack {
           'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com',
         },
         StringLike: {
-          'token.actions.githubusercontent.com:sub': `repo:${props.githubOrg}/${props.githubRepo}:*`,
+          'token.actions.githubusercontent.com:sub': `repo:${props.githubOrg}/${props.githubRepo}:ref:refs/heads/main`,
         },
       }),
     });
@@ -49,8 +49,8 @@ export class GitHubActionsStack extends cdk.Stack {
       principalArn: role.roleArn,
       accessPolicies: [
         {
-          accessScope: { type: 'cluster' },
-          policyArn: 'arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy',
+          accessScope: { type: 'namespace', namespaces: ['default'] },
+          policyArn: 'arn:aws:eks::aws:cluster-access-policy/AmazonEKSEditPolicy',
         },
       ],
       type: 'STANDARD',
